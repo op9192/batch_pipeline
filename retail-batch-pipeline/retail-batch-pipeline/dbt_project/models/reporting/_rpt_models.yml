@@ -1,0 +1,77 @@
+version: 2
+
+models:
+  - name: rpt_monthly_revenue_by_country
+    description: >
+      BI-ready monthly commercial revenue report by country.
+      Grain: one row per (year_month, country).
+    columns:
+      - name: report_row_key
+        description: "Surrogate primary key on (year_month, country)."
+        tests:
+          - unique
+          - not_null
+      - name: year_month
+        description: "Calendar month (YYYY-MM)."
+        tests:
+          - not_null
+      - name: country
+        description: "Customer country."
+        tests:
+          - not_null
+      - name: net_revenue
+        description: "Net merchandise revenue in GBP (gross + cancellations)."
+        tests:
+          - not_null
+
+  - name: rpt_top_products_by_month
+    description: >
+      BI-ready top 10 merchandise products per calendar month ranked by net revenue.
+      Grain: one row per (year_month, revenue_rank) where revenue_rank in 1..10.
+    columns:
+      - name: report_row_key
+        description: "Surrogate primary key on (year_month, revenue_rank)."
+        tests:
+          - unique
+          - not_null
+      - name: year_month
+        description: "Calendar month (YYYY-MM)."
+        tests:
+          - not_null
+      - name: revenue_rank
+        description: "Monthly rank (1 = highest net revenue)."
+        tests:
+          - not_null
+          - accepted_values:
+              values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+      - name: stock_code
+        description: "Foreign key to dim_product."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_product')
+              field: stock_code
+
+  - name: rpt_customer_retention
+    description: >
+      BI-ready monthly customer cohort retention table for identified customers
+      (excluding guest UNKNOWN checkouts and cancellation-only months).
+      Grain: one row per (cohort_month, months_since_first_order).
+    columns:
+      - name: report_row_key
+        description: "Surrogate primary key on (cohort_month, months_since_first_order)."
+        tests:
+          - unique
+          - not_null
+      - name: cohort_month
+        description: "First purchase month of the customer cohort (YYYY-MM)."
+        tests:
+          - not_null
+      - name: months_since_first_order
+        description: "Non-negative integer offset in months from cohort_month (0 = acquisition month)."
+        tests:
+          - not_null
+      - name: retention_rate_pct
+        description: "Percentage of cohort customers active in that offset month (0..100)."
+        tests:
+          - not_null

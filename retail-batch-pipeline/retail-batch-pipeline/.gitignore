@@ -1,0 +1,29 @@
+# Environment & secrets
+.env
+
+# Dataset cache (never commit raw datasets)
+.cache/
+data/
+*.xlsx
+*.xls
+*.zip
+*.csv
+*.parquet
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# dbt artifacts
+dbt_project/target/
+dbt_project/dbt_packages/
+dbt_project/logs/
+
+# OS & editor
+.DS_Store
+.vscode/
+.idea/

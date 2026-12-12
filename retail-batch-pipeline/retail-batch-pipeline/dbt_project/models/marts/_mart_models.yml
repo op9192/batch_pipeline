@@ -1,0 +1,98 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: "Calendar dimension at daily grain spanning all observed invoice dates."
+    columns:
+      - name: date_key
+        description: "Integer surrogate key in YYYYMMDD format."
+        tests:
+          - unique
+          - not_null
+      - name: date_day
+        description: "Calendar date."
+        tests:
+          - unique
+          - not_null
+      - name: year_month
+        description: "Calendar month label (YYYY-MM)."
+        tests:
+          - not_null
+
+  - name: dim_customer
+    description: >
+      Customer dimension at one row per identified customer_id, plus a dedicated
+      'UNKNOWN' member for guest checkouts so fact-table foreign keys remain complete.
+    columns:
+      - name: customer_id
+        description: "Customer identifier or 'UNKNOWN' for guest transactions."
+        tests:
+          - unique
+          - not_null
+      - name: primary_country
+        description: "Most frequently observed country for the customer."
+        tests:
+          - not_null
+      - name: is_guest
+        description: "True only for the synthetic UNKNOWN guest member."
+        tests:
+          - not_null
+
+  - name: dim_product
+    description: >
+      Merchandise product dimension at one row per stock_code. Resolves inconsistent
+      source descriptions by picking the most frequent non-null description (tie-broken
+      by latest transaction timestamp).
+    columns:
+      - name: stock_code
+        description: "Normalized uppercase merchandise SKU."
+        tests:
+          - unique
+          - not_null
+      - name: product_description
+        description: "Canonical product description."
+        tests:
+          - not_null
+
+  - name: fct_sales
+    description: >
+      Incremental merchandise sales fact table at invoice-line grain (sale_line_key).
+      Excludes bad-debt adjustments ('A%' invoices), non-merchandise fees (postage,
+      bank charges, manual adjustments), and invalid zero/negative price or quantity rows.
+      Retains cancellations ('C%' invoices) with negative net_revenue so Finance can
+      reconcile gross sales, returns/cancellations, and net revenue directly.
+    columns:
+      - name: sale_line_key
+        description: "Primary key uniquely identifying a deduplicated invoice line item."
+        tests:
+          - unique
+          - not_null
+      - name: date_key
+        description: "Foreign key to dim_date."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: customer_id
+        description: "Foreign key to dim_customer ('UNKNOWN' for guest checkouts)."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_id
+      - name: stock_code
+        description: "Foreign key to dim_product."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_product')
+              field: stock_code
+      - name: is_cancellation
+        description: "Boolean flag indicating a credit/cancellation invoice line."
+        tests:
+          - not_null
+      - name: net_revenue
+        description: "Signed line revenue (gross_revenue + cancellation_revenue) in GBP."
+        tests:
+          - not_null

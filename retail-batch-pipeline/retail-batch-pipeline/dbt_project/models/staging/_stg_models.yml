@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: stg_online_retail
+    description: >
+      Cleaned, typed, and cross-file deduplicated staging view over raw.online_retail_transactions.
+      Retains all valid and anomalous records with explicit classification flags so downstream
+      marts can apply transparent business rules without losing auditability.
+    columns:
+      - name: sale_line_key
+        description: "Deterministic MD5 surrogate key uniquely identifying each invoice line item."
+        tests:
+          - unique
+          - not_null
+      - name: invoice_no
+        description: "Trimmed invoice number."
+        tests:
+          - not_null
+      - name: stock_code
+        description: "Uppercased, trimmed product or accounting code."
+        tests:
+          - not_null
+      - name: invoice_date
+        description: "Calendar date of the transaction."
+        tests:
+          - not_null
+      - name: country
+        description: "Customer country name."
+        tests:
+          - not_null
+      - name: is_cancellation
+        description: "True when invoice_no starts with 'C'."
+        tests:
+          - not_null
+      - name: is_debt_adjustment
+        description: "True when invoice_no starts with 'A' (bad-debt accounting adjustment)."
+        tests:
+          - not_null
+      - name: is_non_product_code
+        description: "True for postage, fees, discounts, samples, test codes, or non-5-digit SKUs."
+        tests:
+          - not_null

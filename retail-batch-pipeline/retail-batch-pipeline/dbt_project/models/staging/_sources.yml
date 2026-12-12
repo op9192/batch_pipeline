@@ -1,0 +1,29 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw data landed verbatim from MinIO object storage into PostgreSQL."
+    schema: raw
+    tables:
+      - name: online_retail_transactions
+        description: >
+          Raw UCI Online Retail II invoice line items. All source fields are stored as
+          TEXT alongside lineage metadata (_row_num, _source_file, _load_date, _loaded_at).
+        loaded_at_field: _loaded_at
+        columns:
+          - name: invoice
+            description: "6-digit invoice identifier; prefix 'C' denotes cancellation, 'A' denotes bad-debt adjustment."
+            tests:
+              - not_null
+          - name: stock_code
+            description: "Product SKU or non-merchandise accounting/postage code."
+            tests:
+              - not_null
+          - name: _source_file
+            description: "S3 URI of the raw CSV file in MinIO."
+            tests:
+              - not_null
+          - name: _loaded_at
+            description: "UTC timestamp when the file was loaded into PostgreSQL."
+            tests:
+              - not_null
