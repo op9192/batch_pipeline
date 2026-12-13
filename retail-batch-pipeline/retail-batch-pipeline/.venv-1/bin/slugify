@@ -1,0 +1,6 @@
+#!/Users/A3125431/my_assignment/batch_pipeline/retail-batch-pipeline/retail-batch-pipeline/.venv-1/bin/python
+import sys
+from slugify.__main__ import main
+if __name__ == '__main__':
+    sys.argv[0] = sys.argv[0].removesuffix('.exe')
+    sys.exit(main())

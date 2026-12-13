@@ -22,6 +22,9 @@ source .venv/bin/activate
 cp .env.example .env
 pip install -r requirements.txt
 
+python3.11 -m venv .venv-1
+source .venv-1/bin/activate
+python -m pip install -r requirements.txt
 # 2. Run the full 4-step incremental & idempotency demo (starts Docker automatically)
 python run_pipeline.py --demo
 ```

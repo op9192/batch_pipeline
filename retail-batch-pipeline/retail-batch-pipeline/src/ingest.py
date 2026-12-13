@@ -12,6 +12,10 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+import truststore
+
+truststore.inject_into_ssl()
+
 import pandas as pd
 import requests
 
