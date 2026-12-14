@@ -13,18 +13,87 @@ The production scaling architecture and operational plan are documented in [`doc
    - **Marts (`dim_date`, `dim_customer`, `dim_product`, `fct_sales`)**: Star schema with `fct_sales` built incrementally (`delete+insert` on `sale_line_key`).
    - **Reporting (`rpt_monthly_revenue_by_country`, `rpt_top_products_by_month`, `rpt_customer_retention`)**: BI-ready tables with explicit grains, schema tests, and singular reconciliation tests.
 
+
+
+## Prerequisites
+This project runs locally using Docker, Python, PostgreSQL, MinIO, and dbt.
+
+## Required Software
+'''Software	Version	Purpose
+Python	3.11+	Pipeline execution
+Docker Desktop	Recent stable version	Container runtime
+Docker Compose	V2	Container orchestration
+PostgreSQL	16	Data warehouse
+MinIO	Docker image configured in Compose	S3-compatible object storage
+dbt	Installed through requirements.txt	Data transformation'''
+## Install Docker Desktop
+# For macOS:
+
+brew install --cask docker-desktop
+# Launch Docker Desktop:
+
+open -a Docker
+## Verify installation:
+
+docker --version
+docker compose version
+docker info
+## Docker Desktop must be running before executing the pipeline.
+
+## Clone the Repository
+git clone https://github.com/op9192/batch_pipeline.git
+
+
+
 ## Quickstart (Clean Machine with Docker + Python 3.11+)
 
 ```bash
 # 1. Create a virtual environment and install pinned dependencies
+python3 --version
 python3 -m venv .venv
 source .venv/bin/activate
-cp .env.example .env
+
+# Install dependencies:
 pip install -r requirements.txt
 
-python3.11 -m venv .venv-1
-source .venv-1/bin/activate
-python -m pip install -r requirements.txt
+# Copy the environment template:
+cp .env.example .env
+
+#python3.11 -m venv .venv-1
+#source .venv-1/bin/activate
+#python -m pip install -r requirements.txt
+
+#Start PostgreSQL and MinIO
+'''The project uses Docker Compose to run PostgreSQL and MinIO.
+ Start the containers:'''
+
+docker compose --env-file .env up -d
+#Verify:
+docker compose --env-file .env ps
+
+## Check container logs:
+
+docker compose --env-file .env logs --tail=50
+## Both PostgreSQL and MinIO should be running and healthy before executing the pipeline.
+
+## Access MinIO
+'''MinIO provides S3-compatible object storage for raw retail transaction files.
+The MinIO API and Console ports are configured in docker-compose.yml.
+Check the actual port mappings:'''
+
+docker compose --env-file .env ps
+#Open the MinIO Console using the configured host port.
+
+Login credentials are configured through:
+
+'''MINIO_ROOT_USER
+MINIO_ROOT_PASSWORD
+These values should be stored in the local .env file.'''
+
+
+
+
+
 # 2. Run the full 4-step incremental & idempotency demo (starts Docker automatically)
 python run_pipeline.py --demo
 ```
